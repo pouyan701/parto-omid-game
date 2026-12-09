@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پرتو امید | چالش دانایی</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Tahoma, Arial, sans-serif;
+      background: linear-gradient(135deg, #071b33, #123e52, #071b33);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .game {
+      width: 100%;
+      max-width: 650px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 25px;
+      padding: 30px;
+      box-shadow: 0 20px 60px #0005;
+      text-align: center;
+    }
+
+    .light {
+      font-size: 55px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      color: #ffd166;
+      font-size: 32px;
+      margin: 10px 0;
+    }
+
+    h2 {
+      font-size: 23px;
+      line-height: 1.9;
+    }
+
+    p {
+      line-height: 2;
+      color: #e0edf5;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .main-btn {
+      background: #ffd166;
+      color: #172638;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 28px;
+      font-size: 17px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .info {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 22px 0;
+      color: #ffd166;
+      font-size: 14px;
+    }
+
+    .progress-bg {
+      height: 9px;
+      background: #ffffff25;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    #progress {
+      height: 100%;
+      width: 0%;
+      background: #ffd166;
+      transition: width 0.3s;
+    }
+
+    #answers {
+      display: grid;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .answer {
+      padding: 15px;
+      border-radius: 12px;
+      border: 1px solid #ffffff40;
+      background: #ffffff10;
+      color: white;
+      font-size: 16px;
+      text-align: right;
+    }
+
+    .answer.correct {
+      background: #176b49;
+      border-color: #54e6a0;
+    }
+
+    .answer.wrong {
+      background: #873b43;
+      border-color: #ff8585;
+    }
+
+    .answer:disabled {
+      cursor: default;
+      opacity: 0.95;
+    }
+
+    #feedback {
+      min-height: 35px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      .game {
+        padding: 22px 16px;
+      }
+
+      h1 {
+        font-size: 27px;
+      }
+
+      h2 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="game">
+
+    <section id="start">
+      <div class="light">✨</div>
+      <h1>پرتو امید</h1>
+      <h2>چالش دانایی</h2>
+      <p>
+        آماده‌ای دانسته‌هایت را به چالش بکشی؟
+        به سؤال‌ها پاسخ بده و امتیاز جمع کن!
+      </p>
+      <p>📚 درس هفتم فارسی پایه نهم</p>
+      <button class="main-btn" onclick="startGame()">
+        شروع بازی 🚀
+      </button>
+    </section>
+
+    <section id="quiz" class="hidden">
+      <h1>چالش دانایی</h1>
+
+      <div class="info">
+        <span id="questionNumber">سؤال ۱</span>
+        <span id="score">امتیاز: ۰</span>
+      </div>
+
+      <div class="progress-bg">
+        <div id="progress"></div>
+      </div>
+
+      <h2 id="question"></h2>
+      <div id="answers"></div>
+      <p id="feedback"></p>
+
+      <button id="nextBtn" class="main-btn hidden"
+        onclick="nextQuestion()">
+        سؤال بعدی ←
+      </button>
+    </section>
+
+    <section id="result" class="hidden">
+      <div class="light">🏆</div>
+      <h1>آفرین، قهرمان!</h1>
+      <h2 id="finalScore"></h2>
+      <p id="message"></p>
+      <p class="creator">طراحی و ساخت: یکتا حائم</p>
+      <button class="main-btn" onclick="startGame()">
+        بازی دوباره 🔄
+      </button>
+    </section>
+
+  </main>
+
+<script>
+    // سؤال‌ها؛ پاسخ درست را بعداً با کتاب بررسی می‌کنیم.
+    const questions = [
+      {
+        q: "۱. کدام گزینه به معنی امید و چشم‌داشت است؟",
+        a: ["یأس", "رجا", "اندوه", "غفلت"],
+        correct: 1
+      },
+      {
+        q: "۲. متضاد واژهٔ «ناامیدی» کدام است؟",
+        a: ["امیدواری", "پشیمانی", "خستگی", "نگرانی"],
+        correct: 0
+      },
+      {
+        q: "۳. برای یادگیری بهتر یک درس چه کاری مفیدتر است؟",
+        a: [
+          "حفظ بدون فهم",
+          "نادیده گرفتن متن",
+          "مطالعه و درک مفهوم",
+          "پاسخ تصادفی"
+        ],
+        correct: 2
+      },
+      {
+        q: "۴. برای پاسخ درست به پرسش‌های درس چه چیزی مهم است؟",
+        a: [
+          "حدس زدن",
+          "توجه به متن و مفهوم",
+          "انتخاب سریع",
+          "نادیده گرفتن سؤال"
+        ],
+        correct: 1
+      },
+      {
+        q: "۵. کدام کار به پیشرفت در یادگیری کمک می‌کند؟",
+        a: [
+          "تمرین و مرور",
+          "ترک مطالعه",
+          "بی‌توجهی",
+          "عجله کردن"
+        ],
+        correct: 0
+      }
+    ];
+
+    let current = 0;
+    let points = 0;
+    let answered = false;
+
+    function startGame() {
+      current = 0;
+      points = 0;
+
+      document.getElementById("start").classList.add("hidden");
+      document.getElementById("result").classList.add("hidden");
+      document.getElementById("quiz").classList.remove("hidden");
+
+      showQuestion();
+    }
+
+    function showQuestion() {
+      answered = false;
+
+      const item = questions[current];
+
+      document.getElementById("questionNumber").textContent =
+  "سؤال " + (current + 1) + " از " + questions.length;
+
+document.getElementById("score").textContent =
+  "امتیاز: " + points;
+
+document.getElementById("progress").style.width =
+  ((current / questions.length) * 100) + "%";
+
+
+      document.getElementById("question").textContent = item.q;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("nextBtn").classList.add("hidden");
+
+      const area = document.getElementById("answers");
+      area.innerHTML = "";
+
+      item.a.forEach((answer, index) => {
+        const btn = document.createElement("button");
+        btn.className = "answer";
+        btn.textContent = answer;
+
+        btn.onclick = () => checkAnswer(index, btn);
+
+        area.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(index, button) {
+      if (answered) return;
+      answered = true;
+
+      const item = questions[current];
+      const buttons = document.querySelectorAll(".answer");
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (index === item.correct) {
+        points += 20;
+        button.classList.add("correct");
+        document.getElementById("feedback").textContent =
+          "آفرین! پاسخ درست بود 🎉";
+      } else {
+        button.classList.add("wrong");
+        buttons[item.correct].classList.add("correct");
+        document.getElementById("feedback").textContent =
+          "این پاسخ درست نبود؛ گزینهٔ سبز پاسخ صحیح است.";
+      }
+
+      document.getElementById("score").textContent = "امتیاز: " + points;
+
+      document.getElementById("nextBtn").classList.remove("hidden");
+      document.getElementById("nextBtn").textContent =
+        current === questions.length - 1
+          ? "دیدن نتیجه 🏆"
+          : "سؤال بعدی ←";
+    }
+
+    function nextQuestion() {
+      current++;
+
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById("quiz").classList.add("hidden");
+      document.getElementById("result").classList.remove("hidden");
+
+      document.getElementById("progress").style.width = "100%";
+
+      document.getElementById("finalScore").textContent = "امتیاز: " + points + " از " + (questions.length * 20);
+
+      let message = "";
+
+if (points === questions.length * 20) {
+        message = "فوق‌العاده بود! به همهٔ سؤال‌ها درست پاسخ دادی.";
+      } else if (points >= 60) {
+        message = "خیلی خوب بود! کمی بیشتر تمرین کن.";
+      } else {
+        message = "دوباره بازی کن تا نتیجهٔ بهتری بگیری.";
+      }
+
+      document.getElementById("message").textContent = message;
+    }
+  </script>
+</body>
+</html>
+
+
